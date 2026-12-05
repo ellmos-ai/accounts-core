@@ -360,9 +360,10 @@ def test_third_party_licenses_inventory_and_zero_dependencies():
 
 
 def test_pep639_license_files_metadata():
-    """Verify PEP 639 license-files declaration in pyproject.toml."""
+    """Verify that the build backend supports the declared PEP 639 metadata."""
     pyproject_path = REPO_ROOT / "pyproject.toml"
     data = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
+    assert "setuptools>=77.0.3" in data["build-system"]["requires"]
     license_files = data.get("project", {}).get("license-files", [])
     assert "LICENSE" in license_files
     assert "NOTICE" in license_files
