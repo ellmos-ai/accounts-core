@@ -330,16 +330,18 @@ from accounts_core import AccountStore
 store = AccountStore("/pfad/zu/bach.db")          # oder default_db_path() -> BACH_DB env
 account_id = store.create_account("Girokonto", bank_name="Sparkasse", iban="DE89370400440532013000", bic="SPKADE...")
 store.list_accounts()
-store.update_account(account_id, "Neuer Name", bank_name="Sparkasse")
-store.delete_account(account_id)
+# update_account() überschreibt alle Spalten; ausgelassene Felder werden NULL, daher den vollständigen Datensatz übergeben
+store.update_account(account_id, "Neuer Name", bank_name="Sparkasse", iban="DE89370400440532013000", bic="SPKADE...")
 
 # CAMT-Import: Übergabe vor-geparster Salden (Format von BACHs CamtParser.parse_balances())
 store.persist_camt_balances([{"iban": "DE89370400440532013000", "balance": 1234.56, "currency": "EUR", "date": "2026-09-01"}])
 
 # Nur-lesbare Projektion für nachgelagerte Konsumenten (OCEAN über sqlite-transit-sync)
 projection = store.transit_projection()
-# -> [{"name": "Girokonto", "account_type": "girokonto", "balance": 1234.56,
+# -> [{"name": "Neuer Name", "account_type": "girokonto", "balance": 1234.56,
 #      "balance_date": "2026-09-01", "iban_masked": "******************3000"}]
+
+store.delete_account(account_id)                  # entfernt die Zeile wieder
 ```
 
 ---

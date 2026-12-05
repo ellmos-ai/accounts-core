@@ -70,7 +70,16 @@ account_id = store.create_account(
     account_type="girokonto",
 )
 accounts = store.list_accounts()
-store.update_account(account_id, "Hauptkonto", bank_name="Sparkasse")
+# update_account() overwrites every column: fields you omit become NULL (account_type: default).
+# Always pass the complete record, otherwise the IBAN is lost and the CAMT upsert below creates a second account.
+store.update_account(
+    account_id,
+    "Hauptkonto",
+    bank_name="Sparkasse",
+    iban="DE89370400440532013000",
+    bic="COBADEFFXXX",
+    account_type="girokonto",
+)
 
 # Idempotent CAMT balance upsert (returns list[str] German UTF-8 status lines)
 lines = store.persist_camt_balances([
@@ -89,7 +98,7 @@ projection = store.transit_projection()
 #        'balance_date': '2026-09-15', 'iban_masked': '******************3000'}]
 ```
 
-Also masks IBANs embedded inside free-text `name` values via `mask_ibans_in_text()` / `mask_iban()`.
+Also masks IBANs embedded inside free-text `name` values. `mask_iban()` is public API; the free-text helper `mask_ibans_in_text()` is internal (not in `accounts_core.__all__`), so do not import it.
 
 ### 3. Atomic Read-Only Snapshot Publishing (`publish_transit_projection`)
 
