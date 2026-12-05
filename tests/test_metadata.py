@@ -58,7 +58,13 @@ def test_pytest_ini_options_configured():
     assert ini_opts.get("testpaths") == ["tests"]
     assert "." in ini_opts.get("pythonpath", []) or "src" in ini_opts.get("pythonpath", [])
     assert "-ra -v" in ini_opts.get("addopts", "")
-    assert "--basetemp=.pytest_temp" in ini_opts.get("addopts", "")
+    # A relative --basetemp in addopts resolves against the caller's CWD and is wiped on startup;
+    # conftest.py anchors it at the repository root instead.
+    assert "--basetemp" not in ini_opts.get("addopts", "")
+    conftest = (REPO_ROOT / "conftest.py").read_text(encoding="utf-8")
+    assert 'config.rootpath / ".pytest_temp"' in conftest
+    build_requires = data["build-system"]["requires"]
+    assert "setuptools>=77.0.3" in build_requires, "PEP 639 license metadata needs setuptools>=77.0.3"
     for d in [".git", ".pytest_cache", ".pytest_temp", "__pycache__", "build", "dist", ".venv", "venv", ".hypothesis", ".turbo", ".nyc_output", ".tox"]:
         assert d in ini_opts.get("norecursedirs", [])
 

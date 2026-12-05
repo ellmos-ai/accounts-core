@@ -32,5 +32,5 @@ Was hätte stattdessen passieren sollen (z. B. welche Invariante `INV-ACC-*` ist
 
 - Never paste real IBANs, BICs, bank account numbers, or private `*.db` dumps into public issues.
 - Bitte niemals echte IBANs, BICs, Kontonummern oder private `*.db`-Auszüge in öffentliche Issues einfügen.
-- For security vulnerabilities, follow [SECURITY.md](../../SECURITY.md) instead of opening a public issue.
-- Sicherheitslücken bitte nicht öffentlich melden, sondern vertraulich gemäß [SECURITY.md](../../SECURITY.md).
+- For security vulnerabilities, follow [SECURITY.md](https://github.com/ellmos-ai/accounts-core/blob/main/SECURITY.md) instead of opening a public issue.
+- Sicherheitslücken bitte nicht öffentlich melden, sondern vertraulich gemäß [SECURITY.md](https://github.com/ellmos-ai/accounts-core/blob/main/SECURITY.md).

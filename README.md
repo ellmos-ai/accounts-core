@@ -329,16 +329,18 @@ from accounts_core import AccountStore
 store = AccountStore("/path/to/bach.db")          # or default_db_path() -> BACH_DB env
 account_id = store.create_account("Girokonto", bank_name="Sparkasse", iban="DE89370400440532013000", bic="SPKADE...")
 store.list_accounts()
-store.update_account(account_id, "Neuer Name", bank_name="Sparkasse")
-store.delete_account(account_id)
+# update_account() overwrites every column; omitted fields become NULL, so pass the full record
+store.update_account(account_id, "Neuer Name", bank_name="Sparkasse", iban="DE89370400440532013000", bic="SPKADE...")
 
 # CAMT import: hand it already-parsed balances (BACH's CamtParser.parse_balances() shape)
 store.persist_camt_balances([{"iban": "DE89370400440532013000", "balance": 1234.56, "currency": "EUR", "date": "2026-09-01"}])
 
 # Read-only projection for other consumers (OCEAN via sqlite-transit-sync, wave 3)
 projection = store.transit_projection()
-# -> [{"name": "Girokonto", "account_type": "girokonto", "balance": 1234.56,
+# -> [{"name": "Neuer Name", "account_type": "girokonto", "balance": 1234.56,
 #      "balance_date": "2026-09-01", "iban_masked": "******************3000"}]
+
+store.delete_account(account_id)                  # removes the row again
 ```
 
 ---
